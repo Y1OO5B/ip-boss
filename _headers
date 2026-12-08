@@ -1,0 +1,22 @@
+# IP-BOSS · static hosting headers (Cloudflare Pages / Netlify both read this file)
+
+# App shell + ES modules: revalidate each load so redeploys appear immediately
+# and never serve a stale module (we don't fingerprint filenames yet).
+/index.html
+  Cache-Control: no-cache
+/js/*
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache
+
+# Static images can cache
+/img/*
+  Cache-Control: public, max-age=86400
+
+# Basic security headers on every route
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+# CSP: 배포·라이브 검증 후 활성화 권장(주석 해제). 현 외부 의존 + Supabase(라이브) 허용 예시:
+# Content-Security-Policy: default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: https://server.arcgisonline.com https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com; connect-src 'self' https://*.supabase.co https://*.functions.supabase.co https://server.arcgisonline.com; worker-src 'self' blob:

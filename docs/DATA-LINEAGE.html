@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP-BOSS 데이터 계보</title>
+<meta name="description" content="IP-BOSS 화면의 값이 공공 API 실데이터인지, 데이터가 비어 대체 표시된 것인지, 발표용 고정 장면인지를 화면별로 구분한 문서. 수집 중인 data.go.kr 5종과 신청→승낙 흐름도 함께 정리했습니다.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://1st-side2026-project.inused2022.workers.dev/docs/DATA-LINEAGE">
+<meta property="og:type" content="article">
+<meta property="og:title" content="IP-BOSS 데이터 계보">
+<meta property="og:description" content="IP-BOSS 화면의 값이 공공 API 실데이터인지, 데이터가 비어 대체 표시된 것인지, 발표용 고정 장면인지를 화면별로 구분한 문서. 수집 중인 data.go.kr 5종과 신청→승낙 흐름도 함께 정리했습니다.">
+<meta property="og:url" content="https://1st-side2026-project.inused2022.workers.dev/docs/DATA-LINEAGE">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚓</text></svg>">
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Nanum+Myeongjo:wght@700;800&display=swap">
+
+<style>
+/* ── 해도(nautical chart) 팔레트 ───────────────────────────────────────────
+   육지 buff · 수심 청록 · 항로표지 마젠타. 실데이터=물(청록), 대체표시=육지(구리)로
+   가른 것은 해도 자신의 구분을 그대로 가져온 것이다.                        */
+:root {
+  --ground:      #F6F3EC;
+  --surface:     #FFFFFF;
+  --surface-2:   #FAF8F3;
+  --ink:         #14232C;
+  --ink-2:       #3D525E;
+  --muted:       #5D717C;
+  --line:        #DFDACF;
+  --line-2:      #EDE9E1;
+
+  --mark:        #A8256F;   /* 항로표지 마젠타 — 구조적 강조 */
+  --live:        #0B6E75;   /* 수심 청록 — 실데이터 */
+  --live-bg:     #E3F0F0;
+  --fallback:    #925D2A;   /* 육지 구리 — 대체 표시 */
+  --fallback-bg: #F5EBDD;
+  --off:         #5D6D76;   /* 미연동 */
+  --off-bg:      #EDEFF0;
+
+  --shadow: 0 1px 2px rgba(20,35,44,.05), 0 6px 20px rgba(20,35,44,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground:      #0C161D;
+    --surface:     #122029;
+    --surface-2:   #16262F;
+    --ink:         #E8EFF3;
+    --ink-2:       #B4C6CF;
+    --muted:       #8AA0AB;
+    --line:        #243B47;
+    --line-2:      #1C303A;
+
+    --mark:        #EB74B4;
+    --live:        #46B8B4;
+    --live-bg:     #10333A;
+    --fallback:    #D3A164;
+    --fallback-bg: #33260F;
+    --off:         #97AAB4;
+    --off-bg:      #1B2A33;
+
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 22px rgba(0,0,0,.28);
+  }
+}
+:root[data-theme="dark"] {
+  --ground:      #0C161D;
+  --surface:     #122029;
+  --surface-2:   #16262F;
+  --ink:         #E8EFF3;
+  --ink-2:       #B4C6CF;
+  --muted:       #8AA0AB;
+  --line:        #243B47;
+  --line-2:      #1C303A;
+
+  --mark:        #EB74B4;
+  --live:        #46B8B4;
+  --live-bg:     #10333A;
+  --fallback:    #D3A164;
+  --fallback-bg: #33260F;
+  --off:         #97AAB4;
+  --off-bg:      #1B2A33;
+
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 22px rgba(0,0,0,.28);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 22px 96px; }
+
+/* ── 표제 ───────────────────────────────────────────────────────────────── */
+.masthead { padding: 56px 0 30px; border-bottom: 2px solid var(--ink); }
+.eyebrow {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--mark); font-weight: 600; margin: 0 0 14px;
+}
+h1 {
+  font-family: "Nanum Myeongjo", "IBM Plex Sans KR", serif;
+  font-weight: 800; font-size: clamp(34px, 6vw, 52px); line-height: 1.15;
+  letter-spacing: -.01em; margin: 0 0 16px; text-wrap: balance;
+}
+.standfirst {
+  font-size: 17px; color: var(--ink-2); margin: 0; max-width: 62ch; line-height: 1.65;
+}
+.asof {
+  display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 22px;
+  font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted);
+}
+.asof b { color: var(--ink-2); font-weight: 500; }
+
+/* ── 절 ─────────────────────────────────────────────────────────────────── */
+section { padding-top: 54px; }
+.sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+.sec-num {
+  font-family: "Nanum Myeongjo", serif; font-weight: 700; font-size: 15px;
+  color: var(--mark); flex: none; padding-top: 2px;
+}
+h2 {
+  font-family: "Nanum Myeongjo", "IBM Plex Sans KR", serif;
+  font-weight: 700; font-size: clamp(21px, 3.4vw, 27px); line-height: 1.3;
+  margin: 0; letter-spacing: -.005em; text-wrap: balance;
+}
+.lede { color: var(--ink-2); margin: 0 0 26px 33px; max-width: 64ch; }
+@media (max-width: 620px) { .lede { margin-left: 0; } }
+h3 {
+  font-size: 15.5px; font-weight: 600; margin: 30px 0 10px;
+  letter-spacing: -.005em;
+}
+p { margin: 0 0 14px; max-width: 68ch; }
+
+/* ── 3계층 범례 ─────────────────────────────────────────────────────────── */
+.tiers { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(238px, 1fr)); margin: 26px 0 0; }
+.tier {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 3px;
+  padding: 15px 16px 16px; box-shadow: var(--shadow);
+  border-top: 3px solid var(--tc, var(--muted));
+}
+.tier--live { --tc: var(--live); }
+.tier--fb   { --tc: var(--fallback); }
+.tier--demo { --tc: var(--off); }
+.tier h4 { margin: 0 0 5px; font-size: 14px; font-weight: 600; color: var(--tc); }
+.tier p  { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.6; }
+
+/* ── 칩 ─────────────────────────────────────────────────────────────────── */
+.chip {
+  display: inline-block; font-family: "IBM Plex Mono", monospace;
+  font-size: 11px; font-weight: 600; letter-spacing: .02em;
+  padding: 2px 8px; border-radius: 2px; white-space: nowrap;
+}
+.chip--live { background: var(--live-bg); color: var(--live); }
+.chip--fb   { background: var(--fallback-bg); color: var(--fallback); }
+.chip--off  { background: var(--off-bg); color: var(--off); }
+
+/* ── 표 ─────────────────────────────────────────────────────────────────── */
+.tablewrap {
+  overflow-x: auto; border: 1px solid var(--line); border-radius: 3px;
+  background: var(--surface); box-shadow: var(--shadow);
+}
+table { border-collapse: collapse; width: 100%; min-width: 700px; font-size: 13.5px; }
+thead th {
+  text-align: left; font-weight: 600; font-size: 11.5px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted);
+  padding: 12px 14px; border-bottom: 1px solid var(--line); white-space: nowrap;
+  background: var(--surface-2);
+}
+tbody td { padding: 11px 14px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--surface-2); }
+td.mono, th.mono, .mono { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.sub { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.screen { font-weight: 600; white-space: nowrap; }
+
+/* ── 도해 ───────────────────────────────────────────────────────────────── */
+figure { margin: 0 0 8px; }
+figure svg { width: 100%; height: auto; display: block; }
+.figbox {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 3px;
+  padding: 18px 16px 10px; box-shadow: var(--shadow); overflow-x: auto;
+}
+figcaption {
+  font-size: 12.5px; color: var(--muted); margin-top: 12px;
+  padding-top: 11px; border-top: 1px solid var(--line-2); line-height: 1.6;
+}
+figcaption b { color: var(--ink-2); font-weight: 600; }
+
+/* ── 경로 카드 ──────────────────────────────────────────────────────────── */
+.paths { display: grid; gap: 16px; }
+.path {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 3px;
+  padding: 18px 20px 20px; box-shadow: var(--shadow);
+}
+.path__t { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.path__t h3 { margin: 0; font-size: 16px; }
+.path__hops {
+  list-style: none; margin: 14px 0 0; padding: 0;
+  display: flex; flex-direction: column; gap: 0;
+}
+.path__hops li {
+  display: grid; grid-template-columns: 92px 1fr; gap: 14px;
+  padding: 9px 0; border-top: 1px solid var(--line-2); align-items: baseline;
+}
+.path__hops li:first-child { border-top: 0; }
+.path__hops .k {
+  font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--mark); font-weight: 600;
+}
+.path__hops .v { font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+.path__hops .v code { color: var(--ink); }
+@media (max-width: 560px) {
+  .path__hops li { grid-template-columns: 1fr; gap: 2px; }
+}
+
+code {
+  font-family: "IBM Plex Mono", monospace; font-size: .9em;
+  background: var(--surface-2); border: 1px solid var(--line-2);
+  padding: 1px 5px; border-radius: 2px;
+}
+
+/* ── 유의사항 ───────────────────────────────────────────────────────────── */
+.caveats { display: grid; gap: 14px; }
+.caveat {
+  display: grid; grid-template-columns: 26px 1fr; gap: 14px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-left: 3px solid var(--mark); border-radius: 3px;
+  padding: 16px 18px 17px; box-shadow: var(--shadow);
+}
+.caveat__n {
+  font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 12px;
+  color: var(--mark); padding-top: 3px;
+}
+.caveat h3 { margin: 0 0 6px; font-size: 14.5px; }
+.caveat p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.caveat p + p { margin-top: 8px; }
+
+footer {
+  margin-top: 60px; padding-top: 22px; border-top: 1px solid var(--line);
+  font-size: 12.5px; color: var(--muted);
+}
+footer code { font-size: 11.5px; }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <p class="eyebrow">인천 내항 선석운영지원시스템 · 발표 참고자료</p>
+  <h1>IP-BOSS 데이터 계보</h1>
+  <p class="standfirst">
+    화면에 뜬 값 하나하나가 어디서 왔는지 — 공공 API에서 실제로 받아온 것인지,
+    데이터가 비어 대체로 표시된 것인지, 발표용으로 고정해 둔 장면인지를 구분해 적었다.
+    “이거 진짜 데이터입니까” 라는 질문에 표를 짚어 답하기 위한 문서다.
+  </p>
+  <div class="asof">
+    <span>기준 <b>2026-08-26 15:30 KST</b></span>
+    <span>수집 회차 <b>매시 정각+15분 · 직전 12:15 성공</b></span>
+    <span>백엔드 <b>Supabase Edge Function <code>ipboss-api</code></b></span>
+  </div>
+</header>
+
+<section>
+  <div class="sec-head"><span class="sec-num">1</span><h2>화면의 값은 세 갈래 중 하나다</h2></div>
+  <p class="lede">
+    이 구분을 먼저 잡아야 나머지 표가 읽힌다. 앱은 항상 실데이터를 먼저 시도하고,
+    비어 있으면 조용히 대체 장면으로 내려간다 — 대신 응답 헤더에 출처를 남긴다.
+  </p>
+
+  <div class="tiers">
+    <div class="tier tier--live">
+      <h4>실데이터</h4>
+      <p>공공 API에서 수집했거나 사용자가 직접 입력해 우리 DB에 들어간 값.
+         화면은 DB를 읽어 그대로 보여준다.</p>
+    </div>
+    <div class="tier tier--fb">
+      <h4>대체 표시 (폴백)</h4>
+      <p>실데이터를 조회했지만 해당 시각에 해당하는 행이 없어,
+         발표용 고정 장면 <code>snapshot_scene</code>(15키)으로 자동 대체한 값.</p>
+    </div>
+    <div class="tier tier--demo">
+      <h4>시연 화면 <code>?demo=1</code></h4>
+      <p>슬라이드 인쇄값을 그대로 재현하는 별도 경로.
+         일반 접속에는 나타나지 않고, 값도 바뀌지 않는다.</p>
+    </div>
+  </div>
+
+  <h3>대체 표시인지 어떻게 아는가</h3>
+  <p>
+    모든 응답에 <code>X-IPBOSS-Source</code> 헤더가 붙는다 — <code>live</code> 또는 <code>snapshot</code>.
+    <code>?source=live</code> 를 붙이면 폴백 없이 실데이터만 강제로 확인할 수 있고,
+    <code>/health</code> 는 지금 어느 엔드포인트가 무엇을 내보내는지 한 번에 알려준다.
+  </p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">2</span><h2>공공 API가 화면까지 닿는 경로</h2></div>
+  <p class="lede">
+    data.go.kr 5종을 매시 받아 4개 테이블에 쌓는다. 그중 <b>지금 이 시각</b> 화면까지
+    실데이터로 닿는 것은 세 갈래고, 나머지 둘은 대체 표시로 내려간다.
+  </p>
+
+  <div class="figbox">
+    <figure>
+      <svg viewBox="0 0 920 366" role="img"
+           aria-label="공공 API 5종이 매시 수집기를 거쳐 4개 테이블에 적재되고, 그중 조석·갑문·입출항 세 경로만 현재 시각 화면에 실데이터로 닿으며 선석이용·선석계획 경로는 대체 표시로 내려간다">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+          </marker>
+          <marker id="ar-fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--fallback)"/>
+          </marker>
+        </defs>
+
+        <g font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="1"
+           fill="var(--muted)" text-anchor="middle">
+          <text x="92"  y="20">원천 · DATA.GO.KR</text>
+          <text x="285" y="20">수집</text>
+          <text x="470" y="20">저장 · POSTGRES</text>
+          <text x="655" y="20">API</text>
+          <text x="838" y="20">화면</text>
+        </g>
+
+        <!-- 원천 -->
+        <g font-family="IBM Plex Sans KR, sans-serif" font-size="12" fill="var(--ink)">
+          <g stroke="var(--line)" fill="var(--surface-2)">
+            <rect x="14" y="38"  width="156" height="40" rx="2"/>
+            <rect x="14" y="86"  width="156" height="40" rx="2"/>
+            <rect x="14" y="134" width="156" height="40" rx="2"/>
+            <rect x="14" y="182" width="156" height="40" rx="2"/>
+            <rect x="14" y="230" width="156" height="40" rx="2"/>
+          </g>
+          <text x="26" y="57">갑문 조석표</text>
+          <text x="26" y="105">갑문 통과선박</text>
+          <text x="26" y="153">선박 입출항</text>
+          <text x="26" y="201">선석이용정보</text>
+          <text x="26" y="249">갑문 입출거 예정</text>
+          <g font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--muted)">
+            <text x="26" y="71">15157668</text>
+            <text x="26" y="119">15157668b</text>
+            <text x="26" y="167">15157706</text>
+            <text x="26" y="215">15157712</text>
+            <text x="26" y="263">15157689</text>
+          </g>
+        </g>
+
+        <!-- 수집기 -->
+        <g>
+          <rect x="232" y="38" width="106" height="232" rx="2"
+                fill="var(--surface-2)" stroke="var(--line)"/>
+          <text x="285" y="140" text-anchor="middle" font-size="12.5" font-weight="600"
+                fill="var(--ink)" font-family="IBM Plex Sans KR, sans-serif">수집기</text>
+          <text x="285" y="159" text-anchor="middle" font-size="10.5" fill="var(--muted)"
+                font-family="IBM Plex Mono, monospace">GitHub Actions</text>
+          <text x="285" y="175" text-anchor="middle" font-size="10.5" fill="var(--muted)"
+                font-family="IBM Plex Mono, monospace">매시 :15</text>
+        </g>
+
+        <!-- 저장 -->
+        <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="var(--ink)">
+          <g stroke="var(--line)" fill="var(--surface-2)">
+            <rect x="400" y="38"  width="150" height="40" rx="2"/>
+            <rect x="400" y="86"  width="150" height="40" rx="2"/>
+            <rect x="400" y="134" width="150" height="40" rx="2"/>
+            <rect x="400" y="206" width="150" height="40" rx="2"/>
+          </g>
+          <text x="412" y="57">tide_extremes</text>
+          <text x="412" y="105">lock_slots</text>
+          <text x="412" y="153">vessels</text>
+          <text x="412" y="225">assignments</text>
+          <g font-size="10" fill="var(--muted)">
+            <text x="412" y="71">67행 · 만조 시각·조위</text>
+            <text x="412" y="119">20행 · 갑문 개폐</text>
+            <text x="412" y="167">28행 · 선명·GT·제원</text>
+            <text x="412" y="239">940행 · 계획+실적</text>
+          </g>
+        </g>
+
+        <!-- API -->
+        <g font-family="IBM Plex Mono, monospace" font-size="11.5">
+          <rect x="596" y="38"  width="120" height="40" rx="2" fill="var(--live-bg)" stroke="var(--live)"/>
+          <rect x="596" y="86"  width="120" height="40" rx="2" fill="var(--live-bg)" stroke="var(--live)"/>
+          <rect x="596" y="134" width="120" height="40" rx="2" fill="var(--live-bg)" stroke="var(--live)"/>
+          <rect x="596" y="206" width="120" height="52" rx="2" fill="var(--fallback-bg)" stroke="var(--fallback)" stroke-dasharray="4 3"/>
+          <g fill="var(--live)">
+            <text x="608" y="62">/tide</text>
+            <text x="608" y="110">/lock-gate</text>
+            <text x="608" y="158">/applicants</text>
+          </g>
+          <g fill="var(--fallback)">
+            <text x="608" y="226">/berth-plan</text>
+            <text x="608" y="243">/vessels</text>
+          </g>
+        </g>
+
+        <!-- 화면 -->
+        <g font-family="IBM Plex Sans KR, sans-serif" font-size="12" fill="var(--ink)">
+          <g stroke="var(--line)" fill="var(--surface)">
+            <rect x="762" y="38"  width="144" height="40" rx="2"/>
+            <rect x="762" y="86"  width="144" height="40" rx="2"/>
+            <rect x="762" y="134" width="144" height="40" rx="2"/>
+            <rect x="762" y="206" width="144" height="52" rx="2"/>
+          </g>
+          <text x="774" y="63">조석·기상</text>
+          <text x="774" y="111">조석·기상 (갑문표)</text>
+          <text x="774" y="159">선석신청 폼</text>
+          <text x="774" y="228">배정현황 간트</text>
+          <text x="774" y="247">지도 선박</text>
+        </g>
+
+        <!-- 화살표: 원천 → 수집기 -->
+        <g stroke="currentColor" stroke-width="1.2" fill="none" marker-end="url(#ar)" color="var(--ink-2)" opacity=".55">
+          <line x1="172" y1="58"  x2="228" y2="58"/>
+          <line x1="172" y1="106" x2="228" y2="106"/>
+          <line x1="172" y1="154" x2="228" y2="154"/>
+          <line x1="172" y1="202" x2="228" y2="202"/>
+          <line x1="172" y1="250" x2="228" y2="250"/>
+        </g>
+
+        <!-- 수집기 → 테이블 -->
+        <g stroke="currentColor" stroke-width="1.2" fill="none" marker-end="url(#ar)" color="var(--ink-2)" opacity=".55">
+          <line x1="340" y1="58"  x2="396" y2="58"/>
+          <line x1="340" y1="106" x2="396" y2="106"/>
+          <line x1="340" y1="154" x2="396" y2="154"/>
+          <path d="M340 202 L368 202 L368 226 L396 226"/>
+          <path d="M340 250 L368 250 L368 226 L396 226"/>
+        </g>
+
+        <!-- 테이블 → API (실) -->
+        <g stroke="var(--live)" stroke-width="1.6" fill="none" marker-end="url(#ar)" color="var(--live)">
+          <line x1="552" y1="58"  x2="592" y2="58"/>
+          <line x1="552" y1="106" x2="592" y2="106"/>
+          <line x1="552" y1="154" x2="592" y2="154"/>
+        </g>
+        <!-- 테이블 → API (폴백) -->
+        <g stroke="var(--fallback)" stroke-width="1.6" fill="none" marker-end="url(#ar-fb)" stroke-dasharray="5 4">
+          <line x1="552" y1="226" x2="592" y2="226"/>
+        </g>
+
+        <!-- API → 화면 -->
+        <g stroke="var(--live)" stroke-width="1.6" fill="none" marker-end="url(#ar)" color="var(--live)">
+          <line x1="718" y1="58"  x2="758" y2="58"/>
+          <line x1="718" y1="106" x2="758" y2="106"/>
+          <line x1="718" y1="154" x2="758" y2="154"/>
+        </g>
+        <g stroke="var(--fallback)" stroke-width="1.6" fill="none" marker-end="url(#ar-fb)" stroke-dasharray="5 4">
+          <line x1="718" y1="232" x2="758" y2="232"/>
+        </g>
+
+        <!-- 폴백 주석 — 상자 바로 아래에 붙여 지시선 없이 읽히게 한다 -->
+        <g font-family="IBM Plex Sans KR, sans-serif" font-size="11" fill="var(--fallback)">
+          <text x="596" y="278">현재 시각 표시 대상 0건</text>
+          <text x="596" y="294" font-weight="600">→ 대체 표시로 내려감</text>
+        </g>
+
+        <!-- 범례 -->
+        <g transform="translate(14,332)" font-family="IBM Plex Sans KR, sans-serif" font-size="11">
+          <line x1="0" y1="0" x2="26" y2="0" stroke="var(--live)" stroke-width="1.6"/>
+          <text x="34" y="4" fill="var(--ink-2)">실데이터가 화면까지 닿는 경로</text>
+          <line x1="230" y1="0" x2="256" y2="0" stroke="var(--fallback)" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <text x="264" y="4" fill="var(--ink-2)">데이터가 비어 대체 표시로 내려가는 경로</text>
+        </g>
+      </svg>
+      <figcaption>
+        <b>다섯 종을 모두 받고 있지만, 지금 이 시각 화면에 실데이터로 닿는 것은 세 갈래다.</b>
+        선석이용정보·갑문 입출거 예정은 <code>assignments</code> 940행으로 쌓여 있으나
+        원천이 <b>과거 실적</b> 위주라 “현재 접안 중”으로 계산되는 항차가 0건이고,
+        그래서 지도와 간트는 대체 표시로 내려간다. 파이프라인이 끊긴 것이 아니라
+        원천의 성격이 그렇다 — 5절에 자세히 적었다.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">3</span><h2>화면별 출처</h2></div>
+  <p class="lede">
+    좌측 레일 순서 그대로다. “지금 출처”는 2026-08-26 13:47 KST에 실제로 호출해 확인한 값이다.
+  </p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>화면</th><th>보여주는 것</th><th>엔드포인트</th><th>지금 출처</th><th>원천</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="screen">선석신청</td>
+          <td>별지 제6호서식 작성·제출, 내 신청 현황<span class="sub">신청 대상 선박 목록은 실제 입출항 신고 28척</span></td>
+          <td class="mono">/applications<br>/applicants</td>
+          <td><span class="chip chip--live">실데이터</span></td>
+          <td>사용자 입력<br><span class="sub">+ IPA 입출항 신고</span></td>
+        </tr>
+        <tr>
+          <td class="screen">결재함</td>
+          <td>서류 검토, 갑문 배정 요청<span class="sub">신청서 11건 · 제출 5 / 중간승인 1 / 갑문배정요청 1 / 최종승인 4</span></td>
+          <td class="mono">/applications<br>/applications/:id/*</td>
+          <td><span class="chip chip--live">실데이터</span></td>
+          <td>사용자 입력</td>
+        </tr>
+        <tr>
+          <td class="screen">갑문배정</td>
+          <td>대·소갑문 2단 타임라인, 통과창<span class="sub">배경 고조 눈금은 실측 만조</span></td>
+          <td class="mono">/lock-assignments</td>
+          <td><span class="chip chip--live">실데이터</span></td>
+          <td>사용자 입력<br><span class="sub">+ IPA 갑문 조석표</span></td>
+        </tr>
+        <tr>
+          <td class="screen">조석·기상</td>
+          <td>조위 곡선·만조 시각<span class="sub">인천 조위관측소 · 현재 544cm</span></td>
+          <td class="mono">/tide</td>
+          <td><span class="chip chip--live">실데이터</span></td>
+          <td>IPA 갑문 조석표</td>
+        </tr>
+        <tr>
+          <td class="screen">조석·기상</td>
+          <td>갑문 통과 예정표</td>
+          <td class="mono">/lock-gate</td>
+          <td><span class="chip chip--live">실데이터</span></td>
+          <td>IPA 갑문 통과선박</td>
+        </tr>
+        <tr>
+          <td class="screen">조석·기상</td>
+          <td>기온·풍속·강수, 카페리 시각표, 유가·운임지수</td>
+          <td class="mono">/weather /ferry<br>/extras</td>
+          <td><span class="chip chip--off">미연동</span></td>
+          <td>—<span class="sub">기상청·터미널 API 미신청</span></td>
+        </tr>
+        <tr>
+          <td class="screen">지도 선박</td>
+          <td>접안·이동 중 선박 마커</td>
+          <td class="mono">/vessels</td>
+          <td><span class="chip chip--fb">대체 표시</span></td>
+          <td>IPA 선석이용정보<span class="sub">실데이터 940행 有 · 현재 시각 표시 대상 0</span></td>
+        </tr>
+        <tr>
+          <td class="screen">배정현황</td>
+          <td>선석별 접안 간트</td>
+          <td class="mono">/berth-plan</td>
+          <td><span class="chip chip--fb">대체 표시</span></td>
+          <td>IPA 선석이용정보 + 입출거 예정<span class="sub">동일 사유</span></td>
+        </tr>
+        <tr>
+          <td class="screen">시설제원</td>
+          <td>내항 47선석 안벽장·수심·좌표</td>
+          <td class="mono">/facilities</td>
+          <td><span class="chip chip--live">실데이터</span></td>
+          <td>KHOA 전자해도 <span class="mono">VI_BERTHS_P</span><span class="sub">+ 항만시설 제원코드 대조</span></td>
+        </tr>
+        <tr>
+          <td class="screen">상황판</td>
+          <td>물동량·가동률·정시성 KPI, 경보</td>
+          <td class="mono">/kpis /alerts</td>
+          <td><span class="chip chip--off">미연동</span></td>
+          <td>—<span class="sub">물동량 API 보류</span></td>
+        </tr>
+        <tr>
+          <td class="screen">정박대기</td>
+          <td>정박지 대기 순번</td>
+          <td class="mono">/waiting-list</td>
+          <td><span class="chip chip--off">미연동</span></td>
+          <td>—<span class="sub">AIS 정박지 미연동</span></td>
+        </tr>
+        <tr>
+          <td class="screen">체선분석</td>
+          <td>체선율·대기시간 추이</td>
+          <td class="mono">/congestion</td>
+          <td><span class="chip chip--off">미연동</span></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td class="screen">선석회의</td>
+          <td>회의 안건·의결 이력</td>
+          <td class="mono">/berth-meeting</td>
+          <td><span class="chip chip--off">미연동</span></td>
+          <td>—<span class="sub">신청→결재 경로가 이 절차를 대체한다</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:14px;font-size:13px;color:var(--muted)">
+    <b>미연동</b>은 대체 장면이 뜨지만 뒤에 붙일 원천이 아직 없다는 뜻이고,
+    <b>대체 표시</b>는 원천이 연결돼 있고 데이터도 쌓였는데 이 시각에 해당하는 행이 없다는 뜻이다.
+    발표에서 이 둘을 섞어 말하지 않는 편이 좋다.
+  </p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">4</span><h2>수집 중인 공공 API</h2></div>
+  <p class="lede">
+    전부 인천항만공사 오픈API(<span class="mono">apis.data.go.kr/B551504</span>)다.
+    직전 회차(12:15 KST)에 실제로 적재된 행 수를 함께 적었다.
+  </p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>데이터셋</th><th>ID</th><th>적재 테이블</th><th class="num">직전 회차</th><th>쓰이는 곳</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>갑문 조석표<span class="sub">getLmLgTideGraph</span></td>
+          <td class="mono">15157668</td>
+          <td class="mono">tide_extremes</td>
+          <td class="num">66행</td>
+          <td>조석 곡선 · <b>갑문 통과창 계산의 정본</b></td>
+        </tr>
+        <tr>
+          <td>갑문 통과선박<span class="sub">getLmLgShipIoport</span></td>
+          <td class="mono">15157668b</td>
+          <td class="mono">lock_slots</td>
+          <td class="num">19행</td>
+          <td>갑문 통과 예정표</td>
+        </tr>
+        <tr>
+          <td>선박 입출항 신고<span class="sub">getShipEtryptTkoffSttemnt</span></td>
+          <td class="mono">15157706</td>
+          <td class="mono">vessels</td>
+          <td class="num">23행</td>
+          <td>신청 대상 선박 목록 · 선명·GT·국적 보강</td>
+        </tr>
+        <tr>
+          <td>선석이용정보<span class="sub">getBerthUse · 실적</span></td>
+          <td class="mono">15157712</td>
+          <td class="mono">assignments</td>
+          <td class="num">931행</td>
+          <td>지도 선박 · 배정 간트<span class="sub">52만건 중 최신 1,000건만</span></td>
+        </tr>
+        <tr>
+          <td>갑문 입출거 예정<span class="sub">선석회의 확정 배정표 · 계획</span></td>
+          <td class="mono">15157689</td>
+          <td class="mono">assignments</td>
+          <td class="num">10행</td>
+          <td>배정 간트(계획 막대)<span class="sub">회의가 열린 날에만 존재 → 14일 순회</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>보류 중인 5종</h3>
+  <p style="font-size:13.5px">
+    <span class="mono">15157676</span> 갑문운영 선박제원 — 전국 마스터라 매시 적재하면 인천 무관 선박이 섞인다.
+    특정 호출부호 조회용으로만 쓸 계획. ·
+    <span class="mono">15157698</span> 물동량 처리실적, <span class="mono">15157724</span> 신항 컨테이너 —
+    내항 범위 밖이거나 코어 이후. ·
+    <span class="mono">15142507</span> KHOA 조위, <span class="mono">15142518</span> 풍향·풍속 — 미신청.
+  </p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">5</span><h2>신청 한 건이 승낙까지 가는 길</h2></div>
+  <p class="lede">
+    이쪽은 공공 API가 아니라 <b>사용자 입력</b>이 원천이다. 다만 갑문 통과창만은
+    실측 만조를 읽어 계산한다 — 두 계보가 만나는 지점이다.
+  </p>
+
+  <div class="figbox">
+    <figure>
+      <svg viewBox="0 0 920 246" role="img"
+           aria-label="신청자가 제출한 신청서가 중간관리자 검토를 거쳐 갑문 배정 요청이 되고, 이때 조석 실측 테이블에서 통과창 후보를 계산하며, 최종관리자 승낙과 동시에 이해관계자 전원에게 알림이 발송된다">
+        <defs>
+          <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+          </marker>
+          <marker id="ar2-live" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--live)"/>
+          </marker>
+          <marker id="ar2-mark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="var(--mark)"/>
+          </marker>
+        </defs>
+
+        <!-- 조석 유입 — 신청 계보와 공공 API 계보가 만나는 유일한 지점 -->
+        <rect x="462" y="6" width="164" height="32" rx="2" fill="var(--live-bg)" stroke="var(--live)"/>
+        <text x="544" y="27" text-anchor="middle" font-size="11.5" fill="var(--live)"
+              font-family="IBM Plex Mono, monospace">tide_extremes · 실측 만조</text>
+        <line x1="544" y1="40" x2="544" y2="70" stroke="var(--live)" stroke-width="1.6"
+              fill="none" marker-end="url(#ar2-live)"/>
+        <text x="556" y="58" font-size="10.5" fill="var(--live)"
+              font-family="IBM Plex Sans KR, sans-serif">고조 ±3h 통과창</text>
+
+        <!-- 4단계 상자 -->
+        <g font-family="IBM Plex Sans KR, sans-serif">
+          <g stroke="var(--line)" fill="var(--surface-2)">
+            <rect x="14"  y="76" width="164" height="62" rx="2"/>
+            <rect x="238" y="76" width="164" height="62" rx="2"/>
+            <rect x="462" y="76" width="164" height="62" rx="2"/>
+            <rect x="686" y="76" width="164" height="62" rx="2"/>
+          </g>
+          <g font-size="13" font-weight="600" fill="var(--ink)" text-anchor="middle">
+            <text x="96"  y="99">신청서 제출</text>
+            <text x="320" y="99">서류 검토</text>
+            <text x="544" y="99">갑문 배정 요청</text>
+            <text x="768" y="99">승낙</text>
+          </g>
+          <g font-size="11" fill="var(--muted)" text-anchor="middle">
+            <text x="96"  y="116">신청자</text>
+            <text x="320" y="116">중간관리자</text>
+            <text x="544" y="116">중간관리자</text>
+            <text x="768" y="116">최종관리자</text>
+          </g>
+          <g font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--mark)" text-anchor="middle">
+            <text x="96"  y="132">제출</text>
+            <text x="320" y="132">중간승인</text>
+            <text x="544" y="132">갑문배정요청</text>
+            <text x="768" y="132">최종승인</text>
+          </g>
+        </g>
+
+        <!-- 진행 -->
+        <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#ar2)" color="var(--ink-2)">
+          <line x1="180" y1="107" x2="234" y2="107"/>
+          <line x1="404" y1="107" x2="458" y2="107"/>
+          <line x1="628" y1="107" x2="682" y2="107"/>
+        </g>
+
+        <!-- 반려 되돌림 -->
+        <path d="M740 140 L740 172 L544 172 L544 142" stroke="var(--mark)" stroke-width="1.4"
+              fill="none" stroke-dasharray="5 4" marker-end="url(#ar2-mark)"/>
+        <text x="642" y="189" text-anchor="middle" font-size="11" fill="var(--mark)"
+              font-family="IBM Plex Sans KR, sans-serif">반려 → 중간승인으로 되돌아가 다른 통과창으로 재요청</text>
+
+        <!-- 승낙과 동시에 알림 -->
+        <path d="M800 140 L800 228 L302 228" stroke="var(--mark)" stroke-width="1.6"
+              fill="none" marker-end="url(#ar2-mark)"/>
+        <text x="302" y="219" font-size="11.5" fill="var(--mark)"
+              font-family="IBM Plex Sans KR, sans-serif">승낙과 동시에 이해관계자 전원에게 웹 내 알림 (최종관리자 제외)</text>
+      </svg>
+      <figcaption>
+        <b>네 단계 모두 서버가 현재 상태를 확인한 뒤에만 넘어간다.</b>
+        단계를 건너뛰거나 이미 끝난 건을 되돌리는 호출은 409로 거부되고,
+        본인이 낸 신청서를 본인이 결재하거나 배정을 요청한 사람이 그것을 승낙하는 것도 막힌다.
+        선석이 겹치면 상대 신청번호를 짚어 거부한다.
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="paths" style="margin-top:22px">
+    <div class="path">
+      <div class="path__t">
+        <h3>통과창은 어떻게 나오는가</h3>
+        <span class="chip chip--live">실측 조석 기반</span>
+      </div>
+      <ul class="path__hops">
+        <li><span class="k">원천</span><span class="v">IPA 갑문 조석표 <code>15157668</code> — 일자별 만조 AM/PM 시각과 조위(cm)</span></li>
+        <li><span class="k">저장</span><span class="v"><code>tide_extremes</code> · 만조만 골라 67행. 조석표는 연초에 연간 발행되므로 30일 앞까지 선반영</span></li>
+        <li><span class="k">계산</span><span class="v">신청 사용기간과 겹치는 만조를 찾아 <b>고조 ±3시간</b>을 통과창으로 제시. 창마다 이미 잡힌 배정 수를 함께 센다</span></li>
+        <li><span class="k">화면</span><span class="v">결재함 → 갑문 배정 후보 카드 · 갑문배정 화면 배경의 고조 눈금</span></li>
+      </ul>
+    </div>
+
+    <div class="path">
+      <div class="path__t">
+        <h3>대·소갑문은 어떻게 갈리는가</h3>
+        <span class="chip chip--fb">추정 포함</span>
+      </div>
+      <ul class="path__hops">
+        <li><span class="k">1순위</span><span class="v">재화중량톤수(DWT) ≥ 10,000 → 대갑문. 근거를 <code>DWT</code>로 기록</span></li>
+        <li><span class="k">2순위</span><span class="v">DWT가 없으면 총톤수 ≥ 20,000T로 추정. 근거를 <code>GT추정</code>으로 기록하고 <b>화면에도 그렇게 표기</b></span></li>
+        <li><span class="k">수동</span><span class="v">결재자가 바꾸면 근거가 <code>수동</code>으로 남는다. 제원이 없어 판정 못 하면 비워 두고 직접 고르게 한다</span></li>
+        <li><span class="k">한계</span><span class="v">공개 API가 DWT를 주지 않아 대부분 GT 추정으로 간다. 임계값은 실제 갑문 제원으로 재보정해야 한다</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">6</span><h2>발표 전에 알고 계실 것</h2></div>
+  <p class="lede">
+    질문이 나올 만한 지점을 미리 적어 둔다. 감추는 것보다 먼저 말하는 편이 낫다.
+  </p>
+
+  <div class="caveats">
+    <div class="caveat">
+      <div class="caveat__n">01</div>
+      <div>
+        <h3>지도의 배가 “지금 떠 있는 배”는 아니다</h3>
+        <p>
+          선석이용정보는 <b>과거 실적</b> 데이터다. 52만 건 중 최신 1,000건을 받아오는데,
+          그 최신이 오늘이 아니라 하루쯤 전이다. 그래서 “현재 접안 중”으로 계산되는 항차가
+          시간이 갈수록 줄다가 0이 되고, 그 시점부터 지도와 간트는 대체 장면으로 내려간다.
+        </p>
+        <p>
+          실제로 어제 01시 기준으로 조회하면 실데이터 3건이 나온다 —
+          파이프라인은 살아 있고, 원천의 시차가 그런 것이다.
+          실시간 위치가 필요하면 AIS 연동이 별도로 있어야 한다.
+        </p>
+      </div>
+    </div>
+
+    <div class="caveat">
+      <div class="caveat__n">02</div>
+      <div>
+        <h3>조석 자료는 3일 전 ~ 30일 뒤만 있다</h3>
+        <p>
+          사용기간을 그 밖으로 잡으면 통과창 후보가 비어 “해당 기간의 조석 자료가 없습니다”가 뜬다.
+          시연에서는 사용기간을 <b>오늘~내일</b>로 잡으실 것.
+        </p>
+      </div>
+    </div>
+
+    <div class="caveat">
+      <div class="caveat__n">03</div>
+      <div>
+        <h3>계정 인증은 프로토타입 수준이다</h3>
+        <p>
+          비밀번호는 PBKDF2-SHA256 21만 회 + 개별 솔트로 저장하고 비교도 상수시간이지만,
+          <b>로그인 시도 횟수 제한이 없고</b> 시연 계정은 단순한 비밀번호를 쓴다.
+          운영 전환 시 Supabase Auth로 옮기는 것을 전제로 만들었다.
+        </p>
+      </div>
+    </div>
+
+    <div class="caveat">
+      <div class="caveat__n">04</div>
+      <div>
+        <h3>서식에서 아직 비어 있는 칸</h3>
+        <p>
+          공문·선박국적증서 <b>첨부</b>, 신청서 <b>수정·취소</b>, 결재의 <b>보완 요구</b>,
+          승낙란(사용료·문서번호·납부기일)은 붙였다. 다음이 남았다.
+        </p>
+        <p>
+          서식의 사용구분 <b>‘2 연장 / 3 변경’</b>은 아직 죽은 값이다 — 원 신청서를 가리키는
+          참조가 없어 무엇을 연장·변경하는지 이을 수 없다(‘4 취소’만 살아났다).
+          승낙란의 징수의뢰일·납부기일은 <b>적어 두기만</b> 하고 실제 고지·수납과는 연결돼 있지 않다.
+          첨부는 8MB 상한만 있고 형식 검사는 없다.
+        </p></div>
+    </div>
+
+    <div class="caveat">
+      <div class="caveat__n">05</div>
+      <div>
+        <h3>알림은 이해관계자 전원에게 간다</h3>
+        <p>
+          승낙 알림에는 선명·선석·통과창이 들어가고, 최종관리자를 뺀 모든 계정이 받는다.
+          확정된 갑문 배정표는 관계자가 함께 보는 운영 정보라고 보고 그렇게 정했다.
+        </p>
+        <p>
+          다만 <b>신청서 본문</b>(연락처·주소·화물명세)은 본인과 관리자만 본다.
+          갑문배정 화면에서도 남의 건은 선명·호출부호·선석까지만 보이고, 심사 중인 건은 아예 안 보인다.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  확인 방법 — 출처 헤더 <code>X-IPBOSS-Source</code> · 폴백 없이 보기 <code>?source=live</code> ·
+  전체 상태 <code>/health</code> · 시연 고정 화면 <code>?demo=1</code><br>
+  수집기 <code>collector/</code> · 백엔드 <code>supabase/functions/ipboss-api/</code> ·
+  마이그레이션 순서 <code>docs/DEPLOY-PLAYBOOK.md</code> · 시연 계정 <code>docs/DEMO-ACCOUNTS.md</code>
+</footer>
+
+</div>
+</body>
+</html>

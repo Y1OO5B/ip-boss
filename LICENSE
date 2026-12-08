@@ -1,0 +1,17 @@
+Copyright (c) 2026 SeDock (SeD-ShallweData)
+
+이 저장소는 인천항만공사 프로젝트형 인턴 과제로 만든 인천항 선석운영지원시스템
+제안용 프로토타입입니다. 인천항만공사의 공식 시스템이 아닙니다.
+학습·검토 목적의 열람과 인용을 허용하며, 상업적 이용과 재배포는
+사전 협의가 필요합니다.
+
+All rights reserved. Viewing and citation for study or review are permitted;
+commercial use and redistribution require prior written permission.
+
+Third-party notices
+- 지도 타일 · 데이터: © OpenStreetMap contributors (ODbL),
+  Esri · Maxar · Earthstar Geographics (World Imagery, Esri ToU)
+- 선석 좌표: 국립해양조사원 전자해도(KHOA ENC) 공개 데이터
+- 항만 운영 데이터: 인천항만공사 공공데이터포털(data.go.kr) 오픈API
+- 글꼴: Pretendard (SIL OFL 1.1), IBM Plex (SIL OFL 1.1), Nanum Myeongjo (SIL OFL 1.1)
+- 라이브러리: Leaflet (BSD-2-Clause), proj4js (MIT)

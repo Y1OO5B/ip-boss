@@ -1,0 +1,9 @@
+# IP-BOSS · Netlify config (zero-build static SPA)
+# Cloudflare Pages를 쓰면 이 파일은 무시됨 — Pages 설정은 DEPLOY-PLAYBOOK.md 참고.
+
+[build]
+  publish = "."     # 레포 루트를 그대로 서빙
+  command = ""      # 빌드 없음 (바닐라 ES 모듈)
+
+# SPA지만 라우팅은 해시/뷰 전환이라 별도 리다이렉트 불필요.
+# 헤더는 _headers 파일에서 관리.

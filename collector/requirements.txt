@@ -1,0 +1,2 @@
+# IP-BOSS collector — Python 표준 라이브러리만 사용(urllib·xml·json) → 추가 의존 없음.
+# 향후 필요 시 여기에 추가(예: requests, python-dateutil).

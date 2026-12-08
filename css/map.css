@@ -1,0 +1,168 @@
+/* ============================================================================
+   IP-BOSS · Map stage — Leaflet overrides, toolbar, readouts, markers
+   ========================================================================== */
+
+#map { position: absolute; inset: 0; z-index: var(--z-map); background: #afc9dd; }
+
+/* Leaflet chrome tuned to app theme */
+.leaflet-container { font-family: var(--font-sans); background: #b3cede; }
+.leaflet-control-zoom { display: none; } /* we render our own */
+.leaflet-control-attribution {
+  background: rgba(255,255,255,0.78) !important;
+  font-size: 10px !important; color: var(--text-500) !important;
+  border-radius: 6px 0 0 0 !important;
+}
+.leaflet-bar a { color: var(--text-700); }
+
+/* ---- Top-left map mode switch (map / satellite / dark) --------------------*/
+.map-modes {
+  position: absolute; top: 12px; z-index: var(--z-overlay);
+  left: calc(12px + var(--rail-w) + 10px);
+  display: flex; background: var(--chrome-900); border: 1px solid var(--chrome-line);
+  border-radius: var(--r-md); padding: 3px; gap: 2px; box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
+  transition: left .28s var(--ease);
+}
+.app.panel-open .map-modes { left: calc(12px + var(--rail-w) + 10px + var(--panel-cur-w) + 10px); }
+.map-modes button {
+  border: 0; background: transparent; color: var(--text-inv-dim);
+  font-size: var(--fs-12); font-weight: var(--fw-medium); padding: 6px 12px; border-radius: 7px;
+}
+.map-modes button.is-active { background: rgba(41,192,220,.18); color: #eafaff; }
+.map-modes button:hover:not(.is-active) { color: #fff; }
+
+/* ---- Custom zoom + compass (top-right, stacked) --------------------------*/
+.map-tools-tr {
+  position: absolute; top: 12px; right: 12px; z-index: var(--z-overlay);
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+}
+.zoombox {
+  display: flex; flex-direction: column;
+  background: var(--chrome-900); border: 1px solid var(--chrome-line);
+  border-radius: var(--r-md); overflow: hidden; box-shadow: var(--shadow-md);
+}
+.zoombox button {
+  width: 38px; height: 36px; border: 0; background: transparent; color: var(--text-inv);
+  font-size: 17px; display: grid; place-items: center;
+}
+.zoombox button:hover { background: rgba(255,255,255,.09); }
+.zoombox button + button { border-top: 1px solid var(--chrome-line); }
+
+/* ---- Bottom floating layer toolbar (like Ulsan ABS) ----------------------*/
+.map-toolbar {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  z-index: var(--z-overlay);
+  display: flex; align-items: stretch; gap: 2px;
+  background: var(--chrome-900); border: 1px solid var(--chrome-line);
+  border-radius: var(--r-lg); padding: 6px; box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(10px);
+  transition: left .28s var(--ease);
+}
+.map-toolbar button {
+  border: 0; background: transparent; color: var(--text-inv-dim);
+  border-radius: var(--r-md); padding: 7px 13px; min-width: 62px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: var(--fs-11); font-weight: var(--fw-medium);
+  transition: all .15s var(--ease);
+}
+.map-toolbar button svg { width: 20px; height: 20px; }
+.map-toolbar button:hover { background: rgba(255,255,255,.08); color: #fff; }
+.map-toolbar button.is-on { background: rgba(41,192,220,.18); color: #eafaff; }
+.map-toolbar button.is-on svg { color: var(--ipa-cyan-400); }
+.map-toolbar .sep { width: 1px; background: var(--chrome-line); margin: 6px 4px; }
+
+/* ---- Coordinate + scale readout (bottom-right) ---------------------------*/
+.coord-readout {
+  position: absolute; bottom: 16px; right: 12px; z-index: var(--z-overlay);
+  background: var(--chrome-glass); border: 1px solid var(--chrome-line);
+  border-radius: var(--r-md); padding: 8px 12px; color: var(--text-inv);
+  font-family: var(--font-mono); font-size: var(--fs-12); line-height: 1.5;
+  box-shadow: var(--shadow-md); backdrop-filter: blur(8px);
+  min-width: 172px;
+}
+.coord-readout .dms { color: var(--text-inv-dim); font-size: var(--fs-11); }
+.coord-readout .crs { color: var(--ipa-cyan-400); font-size: 10px; letter-spacing: .04em; }
+
+/* ---- Legend (bottom-right, above coordinate readout) ---------------------*/
+.map-legend {
+  position: absolute; bottom: 84px; right: 12px; z-index: var(--z-overlay);
+  background: var(--chrome-glass); border: 1px solid var(--chrome-line);
+  border-radius: var(--r-md); padding: 9px 11px; color: var(--text-inv);
+  box-shadow: var(--shadow-md); backdrop-filter: blur(8px); width: 214px;
+}
+.map-legend h4 { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-inv-dim); margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; }
+.map-legend .lg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; }
+.map-legend .lg { display: flex; align-items: center; gap: 7px; font-size: var(--fs-12); padding: 2px 0; }
+.map-legend .sw { width: 11px; height: 11px; border-radius: 3px; flex: none; }
+.map-legend .sw.tri { border-radius: 1px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.map-legend__toggle { cursor: pointer; background: none; border: 0; color: var(--text-inv-dim); padding: 0; }
+.map-legend.collapsed .map-legend__body { display: none; }
+@media (max-height: 720px) { .map-legend { bottom: 78px; } }
+
+/* ---- Vessel markers (divIcon) --------------------------------------------*/
+.vessel {
+  width: 0; height: 0; will-change: transform;
+}
+.vessel__arrow {
+  position: absolute; left: -7px; top: -9px;
+  width: 14px; height: 18px;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.35));
+  transition: transform .8s linear;
+}
+.vessel:hover { z-index: 650 !important; }
+.vessel.is-selected .vessel__arrow { filter: drop-shadow(0 0 0 3px rgba(41,192,220,.9)); }
+.vessel.is-selected .vessel__ring {
+  position: absolute; left: -13px; top: -13px; width: 26px; height: 26px;
+  border: 2px solid var(--ipa-cyan-400); border-radius: 50%; box-shadow: 0 0 8px rgba(41,192,220,.7);
+}
+.vessel__arrow path { stroke: #fff; stroke-width: 1.2; }
+.vessel.moving .vessel__pulse {
+  position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; background: currentColor; opacity: .5; animation: pulse-ring 2.6s infinite;
+}
+.vessel__label {
+  position: absolute; left: 12px; top: -7px; white-space: nowrap;
+  font-size: 10.5px; font-weight: 600; color: #08243c;
+  background: rgba(255,255,255,.82); padding: 1px 5px; border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.18); pointer-events: none;
+}
+.vessel.berthed .vessel__arrow { filter: drop-shadow(0 0 0 transparent); }
+
+/* Berth blocks & anchorage circles are drawn as Leaflet vector layers,
+   styled via JS options; labels use these tooltip classes. */
+.berth-label {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  color: #08243c; font-size: 10px; font-weight: 700; text-shadow: 0 1px 2px rgba(255,255,255,.9);
+  padding: 0 !important;
+}
+.zone-label {
+  background: rgba(9,24,41,.72) !important; color: #eafaff !important;
+  border: 0 !important; border-radius: 5px !important; font-size: 11px; font-weight: 700;
+  padding: 2px 7px !important; box-shadow: var(--shadow-sm) !important; letter-spacing: .02em;
+}
+/* v3 캡슐 안쪽 번호 — 캡슐 방향으로 회전(인라인 transform) */
+.berth-cap-label { background: transparent !important; border: 0 !important; }
+.berth-cap-label span {
+  display: inline-block; color: #fff; font-size: 10.5px; font-weight: 800; line-height: 1;
+  white-space: nowrap; letter-spacing: .02em; text-shadow: 0 1px 2px rgba(0,0,0,.55);
+  pointer-events: none;
+}
+.leaflet-pane.zoomed-out .berth-cap-label { display: none; }
+/* 부두 라벨 — 안벽을 따라 누운 텍스트, 흰 후광(지도) / 검은 후광(위성·다크) */
+.pier-label { background: transparent !important; border: 0 !important; }
+.pier-label span {
+  display: inline-block; color: #0b2a4a; font-size: 11.5px; font-weight: 800; line-height: 1;
+  white-space: nowrap; letter-spacing: .08em; pointer-events: none;
+  text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 10px rgba(255,255,255,.9);
+}
+body[data-map-mode="satellite"] .pier-label span, body[data-map-mode="dark"] .pier-label span {
+  color: #fff; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 0 10px rgba(0,0,0,.9);
+}
+.leaflet-pane.zoomed-out .pier-label span { font-size: 10px; }
+/* Leaflet popups themed */
+.leaflet-popup-content-wrapper {
+  border-radius: var(--r-md); box-shadow: var(--shadow-lg); padding: 0; overflow: hidden;
+}
+.leaflet-popup-content { margin: 0; width: 260px !important; }
+.leaflet-popup-tip { box-shadow: var(--shadow-md); }

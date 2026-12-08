@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>IP-BOSS · 인천항 선석운영지원시스템</title>
+  <meta name="description" content="Incheon Port – Berth Operation Support System (IP-BOSS): 흩어진 항만 데이터를 지도 기반 한 화면으로 통합하는 선석운영지원 프로토타입." />
+
+  <!-- Pretendard (Korean UI font) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- proj4 (Korean national grid → WGS84 conversion for live Port-MIS/VWorld data) -->
+  <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
+
+  <!-- IP-BOSS 라이브 백엔드 스위치 (Phase D). 우선순위: ?api= > localStorage > (배포=live / 로컬=mock)
+       ⚠ 보안: API 응답은 각 뷰에서 innerHTML 로 렌더된다. 백엔드 주소를 무검증으로 받으면
+       `?api=https://evil.example/x` 링크 한 개로 가짜 데이터 주입 + 임의 스크립트 실행이 된다.
+       → 허용 목록(공식 Supabase 프로젝트 / 로컬 개발)만 받아들이고 그 외는 무시한다. -->
+  <script>
+    (function () {
+      var DEFAULT = 'https://dtnezxnesjjwfhxgnekh.functions.supabase.co/ipboss-api';
+      var isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+      function allowed(u) {
+        if (!u) return null;
+        try {
+          var o = new URL(u, location.origin);
+          if (o.protocol !== 'https:' && o.hostname !== 'localhost' && o.hostname !== '127.0.0.1') return null;
+          if (o.origin === 'https://dtnezxnesjjwfhxgnekh.functions.supabase.co') return o.href.replace(/\/$/, '');
+          if (o.origin === location.origin) return o.href.replace(/\/$/, '');
+          if (isLocal && (o.hostname === 'localhost' || o.hostname === '127.0.0.1')) return o.href.replace(/\/$/, '');
+          console.warn('[IP-BOSS] 허용되지 않은 API 주소 무시:', u);
+          return null;
+        } catch (e) { return null; }
+      }
+      var override = allowed(new URLSearchParams(location.search).get('api'))
+                  || allowed(localStorage.getItem('ipboss.apiBase'));
+      window.IPBOSS_API_BASE = override || (isLocal ? '' : DEFAULT);
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/map.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <div class="app panel-open" id="app">
+    <header class="hdr" id="hdr"></header>
+
+    <div class="stage" id="stage">
+      <div id="map"></div>
+
+      <div class="map-modes" id="map-modes"></div>
+
+      <div class="map-tools-tr">
+        <div class="zoombox">
+          <button id="zoom-in" title="확대">+</button>
+          <button id="zoom-out" title="축소">−</button>
+          <button id="zoom-home" title="전체 보기">⌂</button>
+        </div>
+      </div>
+
+      <nav class="rail" id="rail"></nav>
+
+      <aside class="panel" id="panel">
+        <div class="panel__head" id="panel-head"></div>
+        <div class="panel__body scroll-y" id="panel-body"></div>
+      </aside>
+      <button class="panel-handle" id="panel-handle" title="패널 열기">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+
+      <div class="map-toolbar" id="map-toolbar"></div>
+
+      <div class="coord-readout">
+        <div id="coord-dec" class="tnum">37.42950, 126.59200</div>
+        <div id="coord-dms" class="dms">N37°25'46" E126°35'31"</div>
+        <div class="crs">EPSG:4326 · WGS84 <span id="zoom-level" style="color:var(--text-inv-dim)">z12</span></div>
+      </div>
+
+      <div class="map-legend" id="map-legend"></div>
+
+      <div class="toasts" id="toasts"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

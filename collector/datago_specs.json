@@ -1,0 +1,541 @@
+{
+ "15157712": {
+  "title": "인천항만공사_인천항 선석 이용 정보 조회 서비스",
+  "host": "apis.data.go.kr/B551504/ipaBerthUse",
+  "ops": {
+   "GET /getBerthUse": {
+    "params": [],
+    "fields": [
+     "agentCode",
+     "agentNm",
+     "ocCt",
+     "vsslLen",
+     "vsslWidth",
+     "vsslDefBrd",
+     "shipSpeed",
+     "GCrgCode",
+     "unldCrgTn",
+     "arvlObjCode",
+     "stvCoCode",
+     "termFlag",
+     "facilMeetDt",
+     "ioTp",
+     "prtAtCode",
+     "ioDateIn",
+     "callLetter",
+     "vsslKey",
+     "vsslNm",
+     "yr",
+     "serNo",
+     "keyCallLetter",
+     "keyYr",
+     "keySerNo",
+     "vsslGrsTp",
+     "facCode",
+     "facSubCode",
+     "facTp",
+     "GAgentIdno",
+     "GAgentNm",
+     "remark"
+    ]
+   }
+  }
+ },
+ "15157668": {
+  "title": "인천항만공사_갑문 수위관련 정보 조회 서비스",
+  "host": "apis.data.go.kr/B551504/ipaLmWaterInfo",
+  "ops": {
+   "GET /getLmLgTideGraph": {
+    "params": [],
+    "fields": [
+     "frstRegisterPnttm",
+     "ftideWtrLvlAm",
+     "ftideWtrLvlAmTm",
+     "ftideWtrLvlPm",
+     "ftideWtrLvlPmTm",
+     "inspDt",
+     "lastUpdusrPnttm"
+    ]
+   },
+   "GET /getLmLgShipIoport": {
+    "params": [],
+    "fields": [
+     "wtrLvlOthb",
+     "agent",
+     "berthNo",
+     "callLetter",
+     "cargoNm",
+     "factorGT",
+     "factorLen",
+     "frstRegisterPnttm",
+     "inspDt",
+     "ioCd",
+     "ioTm",
+     "lastUpdusrPnttm",
+     "lgClose",
+     "lgCloseDttm",
+     "lgOpen",
+     "lgOpenDttm",
+     "naty",
+     "remark",
+     "seq",
+     "shipDvsnCd",
+     "shipNm",
+     "shipStatus",
+     "wtrLvlInhb"
+    ]
+   },
+   "GET /getLmLgOprtDiary": {
+    "params": [],
+    "fields": [
+     "apprStatus",
+     "frstRegisterPnttm",
+     "inspDt",
+     "lastUpdusrPnttm",
+     "spcCont",
+     "apprReqNo"
+    ]
+   },
+   "GET /getLmLgNaturalFswt": {
+    "params": [],
+    "fields": [
+     "seq",
+     "artificialFswtChgWtrLvl",
+     "artificialFswtMaxWtrLvl",
+     "artificialFswtOrgWtrLvl",
+     "artificialFswtQty",
+     "frstRegisterPnttm",
+     "fswtChgWtrLvl",
+     "fswtEndTm",
+     "fswtMaxWtrLvl",
+     "fswtOrgWtrLvl",
+     "fswtQty",
+     "fswtStTm",
+     "fswtUnitQty",
+     "inspDt",
+     "lastUpdusrPnttm"
+    ]
+   },
+   "GET /getLmLgWtrLvl": {
+    "params": [],
+    "fields": [
+     "othbWtrLvl",
+     "frstRegisterPnttm",
+     "inhbWtrLvl",
+     "inspDttm",
+     "lastUpdusrPnttm"
+    ]
+   }
+  }
+ },
+ "15157706": {
+  "title": "인천항만공사_인천항 선박 입출항 정보 조회 서비스",
+  "host": "apis.data.go.kr/B551504/ipaShipEtryptTkoff",
+  "ops": {
+   "GET /getShipEtryptTkoffSttemnt": {
+    "params": [],
+    "fields": [
+     "arvlDt",
+     "nxtPrt_1",
+     "nxtPrtEnm",
+     "lastPrt_1",
+     "lastPrtEnm",
+     "dstPrt_1",
+     "prtAtCode",
+     "yr",
+     "serNo",
+     "ocCt",
+     "callLetter",
+     "arvlObjCode",
+     "vsslNm",
+     "agentNm",
+     "flag",
+     "flagNm",
+     "grsTn",
+     "depDt",
+     "dstPrtEnm"
+    ]
+   },
+   "GET /getShipCntrl": {
+    "params": [],
+    "fields": [
+     "agentNm",
+     "prtAtCode",
+     "arvlDt",
+     "callLetter",
+     "vsslNm",
+     "yr",
+     "serNo",
+     "flagNm",
+     "flag",
+     "grsTn"
+    ]
+   }
+  }
+ },
+ "15157676": {
+  "title": "인천항만공사_갑문운영 선박제원 정보 조회 서비스",
+  "host": "apis.data.go.kr/B551504/ipaVsslF",
+  "ops": {
+   "GET /getVsslF": {
+    "params": [],
+    "fields": [
+     "callLetter",
+     "agentCode",
+     "bfCallLetter",
+     "cnfrmDt",
+     "flag",
+     "grsTn",
+     "imoNo",
+     "intNatCertificate",
+     "intTn",
+     "netTn",
+     "ocCt",
+     "ocCtKorNm",
+     "ocCtEngNm",
+     "bbcYn",
+     "bbcKorNm",
+     "bbcEngNm",
+     "prtAtCode",
+     "regPrtArea",
+     "regPrtCtry",
+     "remark",
+     "sailCode",
+     "sailCodeKorNm",
+     "sailCodeEngNm",
+     "sbtYn",
+     "shpOperFlag",
+     "shpOperId",
+     "shpOwnerFlag",
+     "shpOwner",
+     "unregRsnCode",
+     "unregRsnKorNm",
+     "unregRsnEngNm",
+     "vsslRptDt",
+     "updtDate",
+     "ispsRptNotRsn",
+     "ispsPortChkRsn",
+     "deadWeight",
+     "useYn",
+     "ispsPrtAtCode",
+     "ispsCfmDt",
+     "migYn",
+     "cnvYn",
+     "crsYn",
+     "esbCntcDt",
+     "saveTp",
+     "tankDoubleHullYn"
+    ]
+   }
+  }
+ },
+ "15157689": {
+  "title": "인천항만공사_인천항 갑문 정보 조회 서비스",
+  "host": "apis.data.go.kr/B551504/ipaFldgt",
+  "ops": {
+   "GET /getFldgtEntdcUndockingPrearngeTmtbl": {
+    "params": [],
+    "fields": [
+     "unldTn",
+     "prtAtCode",
+     "facilMeetDt",
+     "ioTp",
+     "callLetter",
+     "yr",
+     "serNo",
+     "ioDate",
+     "updtDate",
+     "facCode",
+     "vsslName",
+     "flag",
+     "grsTn",
+     "vsslWidth",
+     "vsslLen",
+     "vsslDefBrd",
+     "agentName",
+     "termFlag",
+     "webStatus",
+     "webConfirm",
+     "crgName",
+     "stvName",
+     "remark"
+    ]
+   },
+   "GET /getWdWs": {
+    "params": [],
+    "fields": [
+     "curt",
+     "curtDt",
+     "indh",
+     "otdh"
+    ]
+   },
+   "GET /getRltmInoutprtWal": {
+    "params": [],
+    "fields": [
+     "curt",
+     "curtDt",
+     "indh",
+     "otdh"
+    ]
+   },
+   "GET /getMnbyExpectWal": {
+    "params": [],
+    "fields": [
+     "manAm",
+     "manAmCm",
+     "manPm",
+     "manPmCm",
+     "naeAmCm",
+     "naePmCm",
+     "expectAmCm",
+     "expectPmCm",
+     "etc",
+     "gateDe",
+     "gateMm"
+    ]
+   },
+   "GET /getInprtWfillRequst": {
+    "params": [],
+    "fields": [
+     "wtAd2",
+     "wtDt",
+     "wtAp",
+     "wtWl",
+     "wtVn",
+     "wtVt",
+     "wtVl",
+     "wtVw",
+     "wtCn",
+     "wtDr",
+     "wtWid",
+     "wtReg",
+     "wtAct",
+     "wtRem",
+     "wtDel",
+     "wtRec",
+     "sendYn",
+     "wtSeq",
+     "wtCnm",
+     "wtZip",
+     "wtAd1"
+    ]
+   }
+  }
+ },
+ "15157698": {
+  "title": "인천항만공사_인천항 물동량 처리 실적 조회 서비스",
+  "host": "apis.data.go.kr/B551504/ipaGtqyProcessAcmslt",
+  "ops": {
+   "GET /getGtqyProcessAcmsltMnby": {
+    "params": [],
+    "fields": [
+     "odr",
+     "inoutgbnm",
+     "inoutgbnd",
+     "selYearPreMonth",
+     "selYearSelMonth",
+     "selYear",
+     "preYearSelMonth",
+     "preYear",
+     "preMonthRate",
+     "preYearMonthRate",
+     "preYearRate",
+     "ym"
+    ]
+   },
+   "GET /getCntanrLandngLoading": {
+    "params": [],
+    "fields": [
+     "containerNo",
+     "termCd",
+     "loadUnloadTime",
+     "loadUnloadGb",
+     "loadUnloadGbNm",
+     "callSign",
+     "callYy",
+     "callNo",
+     "operSeq",
+     "shipNm",
+     "shipCompanyNm",
+     "reefCd",
+     "termName"
+    ]
+   },
+   "GET /getAllFrghtGtqyFyer": {
+    "params": [],
+    "fields": [
+     "rate2",
+     "yyyy",
+     "totalCargo",
+     "rate",
+     "forCargo",
+     "rate1",
+     "korCargo"
+    ]
+   },
+   "GET /getAllFrghtGtqyMnthng": {
+    "params": [],
+    "fields": [
+     "sumPre",
+     "yyyy",
+     "mm",
+     "sumToday",
+     "rate",
+     "sumVsslTot",
+     "rate1",
+     "sumPreTot",
+     "rateSumVssl",
+     "rateSumPreVssl"
+    ]
+   },
+   "GET /getGtqyProcessAcmsltDivyer": {
+    "params": [],
+    "fields": [
+     "yyyy",
+     "odr",
+     "inoutgbnm",
+     "inoutgbnd",
+     "selYear",
+     "selYear_1",
+     "selYear_2",
+     "selYear_3",
+     "selYear_4",
+     "selYear_5"
+    ]
+   },
+   "GET /getShipEtryptTkoffStatsFyer": {
+    "params": [],
+    "fields": [
+     "yyyy",
+     "totalVssl",
+     "rate",
+     "forVssl",
+     "rate1",
+     "korVssl",
+     "rate2"
+    ]
+   },
+   "GET /getShipEtryptTkoffStatsMnthng": {
+    "params": [],
+    "fields": [
+     "mm",
+     "sumToday",
+     "rate",
+     "sumVsslTot",
+     "sumPre",
+     "rate1",
+     "sumPreTot",
+     "rateSumVssl",
+     "rateSumPreVssl",
+     "yyyy"
+    ]
+   },
+   "GET /getCntanrTkinTkoutPrearnge": {
+    "params": [],
+    "fields": [
+     "termCd",
+     "termName",
+     "estDt",
+     "estDtTime",
+     "carNo",
+     "cntrNo",
+     "ioCd",
+     "ioCdNm",
+     "holdCd",
+     "delNo"
+    ]
+   }
+  }
+ },
+ "15157724": {
+  "title": "인천항만공사_인천항 컨테이너 정보 조회 서비스",
+  "host": "apis.data.go.kr/B551504/ipaTrmnlIntegratInfo",
+  "ops": {
+   "GET /getSinShipWorkInfo": {
+    "params": [],
+    "fields": [
+     "termCd",
+     "termNm",
+     "berthNo",
+     "shipCd",
+     "callYy",
+     "stvBeginDt",
+     "stvEndDt",
+     "lodPlanTeu",
+     "lodActTeu",
+     "disPlanTeu",
+     "disActTeu"
+    ]
+   },
+   "GET /getSinVescallinfo": {
+    "params": [],
+    "fields": [
+     "termCd",
+     "termNm",
+     "berthNo",
+     "shipCd",
+     "callYy",
+     "scheEtbDt",
+     "scheAtbDt",
+     "scheEtdDt",
+     "scheClosingDt",
+     "lodActTeu",
+     "disActTeu"
+    ]
+   },
+   "GET /getSinGateInfo": {
+    "params": [],
+    "fields": [
+     "pod",
+     "szCd",
+     "weight",
+     "typeCd",
+     "okYn",
+     "termCd",
+     "termNm",
+     "estDt",
+     "estDtTime",
+     "carNo",
+     "cntrNo",
+     "ioCd",
+     "ioCdNm"
+    ]
+   },
+   "GET /getSinShipWorkInfoYear": {
+    "params": [],
+    "fields": [
+     "termNm",
+     "berthNo",
+     "callYy",
+     "disActTeu",
+     "disPlanTeu",
+     "lodPlanTeu",
+     "lodActTeu",
+     "shipCd",
+     "stvBeginDt",
+     "stvEndDt",
+     "termCd"
+    ]
+   }
+  }
+ },
+ "15142518": {
+  "title": "해양수산부 국립해양조사원_조위관측소 실측 풍향/풍속 조회",
+  "host": "apis.data.go.kr/1192136/surveyWind",
+  "ops": {
+   "GET /GetSurveyWindApiService": {
+    "params": [],
+    "fields": [
+     "wspd",
+     "obsvtrNm",
+     "lat",
+     "lot",
+     "obsrvnDt",
+     "wndrct",
+     "type"
+    ]
+   }
+  }
+ }
+}

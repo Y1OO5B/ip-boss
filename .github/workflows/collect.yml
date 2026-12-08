@@ -1,0 +1,47 @@
+name: collect
+# IP-BOSS · data.go.kr → Supabase 수집 cron (Phase C)
+# 비밀키/요청주소는 레포 Settings → Secrets and variables → Actions 에 등록.
+on:
+  schedule:
+    - cron: '15 * * * *'      # 매시 15분 (UTC). 필요시 조정.
+  workflow_dispatch:           # 수동 실행 버튼
+    inputs:
+      probe:
+        description: '샘플 호출만 (적재 없음) — 응답 형식 확인용'
+        type: boolean
+        default: false
+      reseed:
+        description: '데모 장면 스냅샷 재적재 (db/snapshot_scene.json → snapshot_scene)'
+        type: boolean
+        default: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10      # 외부 API 지연으로 매달리는 것 방지
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r collector/requirements.txt
+      - name: run collector
+        env:
+          # ── 비밀키 (Secrets) ──
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # ── 요청주소는 collector/sources.py 에 기본값 내장(공개 URL). 아래는 선택적 덮어쓰기 ──
+          EP_15142507: ${{ secrets.EP_15142507 }}   # KHOA 조위 (미신청 — 승인 시 등록)
+          EP_15091225: ${{ secrets.EP_15091225 }}   # 항만운영통계 (미신청)
+          # ── PROBE: Run workflow 에서 probe 체크 시 샘플 호출만(적재 없음) ──
+          PROBE: ${{ inputs.probe == true && '1' || '' }}
+        run: python3 collector/run.py
+
+      - name: reseed snapshot_scene
+        if: ${{ always() && inputs.reseed == true }}   # 수집이 외부 장애로 실패해도 재적재는 수행
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+        run: python3 collector/reseed_snapshot.py

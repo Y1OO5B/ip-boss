@@ -1,0 +1,32 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / temp
+*.log
+tmp/
+scratchpad/
+
+# Python (collector)
+__pycache__/
+*.pyc
+
+# Node (미래에 백엔드/빌드 추가 시)
+node_modules/
+dist/
+
+# 비밀키 — 절대 커밋 금지 (serviceKey/Supabase 키 등)
+.env
+.env.*
+!.env.example
+*.secret
+# 루트 package.json은 정적 배포 오탐 방지(호스트가 Node 빌드로 오인) + gen 임시파일 방지
+/package.json
+/package-lock.json
+
+# Editor
+.vscode/
+.idea/
+
+# Claude Code 미리보기 설정(공유해도 무방하나 필요 없으면 주석 해제)
+# .claude/
