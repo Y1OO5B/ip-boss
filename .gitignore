@@ -28,5 +28,5 @@ dist/
 .vscode/
 .idea/
 
-# Claude Code 미리보기 설정(공유해도 무방하나 필요 없으면 주석 해제)
-# .claude/
+# Claude Code 미리보기 설정은 저장소에 올리지 않는다
+.claude/
